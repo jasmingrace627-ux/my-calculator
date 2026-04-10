@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aesthetic Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #5ecfa0;
+    font-family: 'Times New Roman', Times, serif;
+    overflow: hidden;
+  }
+
+  /* Decorative background blobs */
+  body::before {
+    content: '';
+    position: fixed;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, #85ddb8 0%, transparent 70%);
+    top: -100px; left: -100px;
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #3db888 0%, transparent 70%);
+    bottom: -100px; right: -100px;
+    pointer-events: none;
+  }
+
+  .calc {
+    background: #d4f5e5;
+    border: 3px solid #6ecf9e;
+    border-radius: 32px;
+    padding: 28px 24px 24px;
+    width: 340px;
+    position: relative;
+    z-index: 10;
+    box-shadow:
+      0 20px 60px rgba(30, 120, 70, 0.3),
+      inset 0 1px 0 rgba(255,255,255,0.6);
+  }
+
+  .calc-title {
+    text-align: center;
+    font-family: 'Times New Roman', Times, serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #2a7a50;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+
+  .display {
+    background: #f0fdf6;
+    border: 2.5px solid #6ecf9e;
+    border-radius: 18px;
+    padding: 14px 18px 12px;
+    margin-bottom: 20px;
+    text-align: right;
+    box-shadow: inset 0 2px 8px rgba(80,180,120,0.1);
+  }
+  .expr {
+    font-size: 12px;
+    color: #85c5a4;
+    min-height: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-bottom: 4px;
+    font-style: italic;
+  }
+  .main {
+    font-size: 38px;
+    font-weight: bold;
+    color: #1a5c38;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 11px;
+  }
+
+  /* BASE BUTTON */
+  button {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 19px;
+    font-weight: 700;
+    border-radius: 16px;
+    width: 100%;
+    aspect-ratio: 1;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.1s;
+    outline: none;
+    border: none;
+    position: relative;
+    overflow: hidden;
+  }
+  button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  button:hover::after { opacity: 1; }
+  button:active { transform: scale(0.90) !important; filter: brightness(0.88); }
+
+  /* PINK — number buttons */
+  .bn {
+    background: #f06292;
+    color: #fff;
+    border-bottom: 4px solid #c2185b;
+    box-shadow: 0 6px 16px rgba(240, 98, 146, 0.45);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .bn:hover { background: #e91e8c; box-shadow: 0 8px 20px rgba(233,30,140,0.5); }
+
+  /* LAVENDER — operators */
+  .bo {
+    background: #9575cd;
+    color: #fff;
+    border-bottom: 4px solid #512da8;
+    box-shadow: 0 6px 16px rgba(149, 117, 205, 0.45);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .bo:hover { background: #7e57c2; box-shadow: 0 8px 20px rgba(126,87,194,0.5); }
+
+  /* CORAL — special */
+  .bs {
+    background: #ff7043;
+    color: #fff;
+    border-bottom: 4px solid #bf360c;
+    box-shadow: 0 6px 16px rgba(255, 112, 67, 0.45);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .bs:hover { background: #f4511e; box-shadow: 0 8px 20px rgba(244,81,30,0.5); }
+
+  /* EQUALS */
+  .beq {
+    background: #7c4dff;
+    color: #fff;
+    border-bottom: 4px solid #4527a0;
+    box-shadow: 0 6px 16px rgba(124,77,255,0.5);
+    font-size: 24px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .beq:hover { background: #651fff; }
+
+  /* A and B */
+  .bab {
+    background: #ff5722;
+    color: #fff;
+    border-bottom: 4px solid #bf360c;
+    box-shadow: 0 6px 16px rgba(255,87,34,0.45);
+    font-style: italic;
+    font-size: 18px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .bab:hover { background: #e64a19; }
+
+  /* DOT */
+  .bdot {
+    background: #f48fb1;
+    color: #fff;
+    border-bottom: 4px solid #c2185b;
+    box-shadow: 0 6px 16px rgba(244,143,177,0.45);
+    font-size: 26px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+
+  /* CLEAR */
+  .bcl {
+    grid-column: span 4;
+    aspect-ratio: unset;
+    height: 52px;
+    border-radius: 26px;
+    font-size: 17px;
+    background: #f06292;
+    color: #fff;
+    border-bottom: 4px solid #c2185b;
+    box-shadow: 0 6px 16px rgba(240,98,146,0.4);
+    font-style: italic;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .bcl:hover { background: #e91e8c; }
+
+  .decor {
+    text-align: center;
+    font-style: italic;
+    font-size: 11px;
+    color: #5aaa80;
+    letter-spacing: 2px;
+    margin-top: 14px;
+  }
+
+  /* MODAL */
+  .modal-bg {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(30,120,70,0.45);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #edfdf5;
+    border: 2.5px solid #6ecf9e;
+    border-radius: 26px;
+    padding: 34px 28px 28px;
+    max-width: 290px; width: 90%;
+    text-align: center;
+    font-family: 'Times New Roman', Times, serif;
+    box-shadow: 0 16px 50px rgba(30,120,70,0.3);
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+  .modal .mico { font-size: 40px; margin-bottom: 10px; }
+  .modal h2 { font-size: 20px; color: #1a5c38; font-style: italic; margin-bottom: 14px; }
+  .modal p  { font-size: 14px; color: #3a7a55; line-height: 1.85; }
+  .modal p strong { color: #1a5c38; }
+  .mclose {
+    margin-top: 20px;
+    padding: 9px 30px;
+    background: #9575cd;
+    color: #fff;
+    border: none;
+    border-bottom: 3px solid #512da8;
+    border-radius: 22px;
+    cursor: pointer;
+    font-size: 14px;
+    font-style: italic;
+    font-family: 'Times New Roman', Times, serif;
+    box-shadow: 0 4px 12px rgba(149,117,205,0.4);
+    aspect-ratio: unset;
+    width: auto;
+    height: auto;
+  }
+  .mclose:hover { background: #7e57c2; }
+</style>
+</head>
+<body>
+
+<div class="calc">
+  <div class="calc-title">✦ Standard Calculator ✦</div>
+
+  <div class="display">
+    <div class="expr" id="expr"></div>
+    <div class="main" id="disp">0</div>
+  </div>
+
+  <div class="grid">
+    <button class="bs" onclick="pct()">%</button>
+    <button class="bs" onclick="neg()">+/−</button>
+    <button class="bs" onclick="sqr()">√</button>
+    <button class="bo" onclick="op('/')">÷</button>
+
+    <button class="bn" onclick="num('7')">7</button>
+    <button class="bn" onclick="num('8')">8</button>
+    <button class="bn" onclick="num('9')">9</button>
+    <button class="bo" onclick="op('*')">×</button>
+
+    <button class="bn" onclick="num('4')">4</button>
+    <button class="bn" onclick="num('5')">5</button>
+    <button class="bn" onclick="num('6')">6</button>
+    <button class="bo" onclick="op('-')">−</button>
+
+    <button class="bn" onclick="num('1')">1</button>
+    <button class="bn" onclick="num('2')">2</button>
+    <button class="bn" onclick="num('3')">3</button>
+    <button class="bo" onclick="op('+')">+</button>
+
+    <button class="bab" onclick="show('a')">A</button>
+    <button class="bab" onclick="show('b')">B</button>
+    <button class="bdot" onclick="dot()">.</button>
+    <button class="beq" onclick="calc()">=</button>
+
+    <button class="bcl" onclick="clr()">✦ Clear ✦</button>
+  </div>
+
+  <div class="decor">~ mint · pink · lavender · coral ~</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="mbg" onclick="closeM(event)">
+  <div class="modal">
+    <div class="mico" id="mico"></div>
+    <h2 id="mtitle"></h2>
+    <p id="mbody"></p>
+    <button class="mclose" onclick="closeM()">Close</button>
+  </div>
+</div>
+
+<script>
+  let cur = '0', expr = '', curOp = null, prev = null, fresh = false;
+
+  function upd(v, e) {
+    let s = String(v);
+    if (s !== 'Error' && s.length > 13)
+      s = parseFloat(parseFloat(s).toPrecision(10)).toString();
+    document.getElementById('disp').textContent = s;
+    document.getElementById('expr').textContent = e || '';
+  }
+
+  function num(n) {
+    if (fresh) { cur = n; fresh = false; }
+    else cur = cur === '0' ? n : cur + n;
+    upd(cur, expr);
+  }
+
+  function dot() {
+    if (fresh) { cur = '0.'; fresh = false; }
+    else if (!cur.includes('.')) cur += '.';
+    upd(cur, expr);
+  }
+
+  function op(o) {
+    const sym = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+    if (curOp && !fresh) calc(true);
+    prev = parseFloat(cur);
+    curOp = o;
+    expr = cur + ' ' + sym[o];
+    fresh = true;
+    upd(cur, expr);
+  }
+
+  function calc(chain) {
+    if (!curOp || prev === null) return;
+    const sym = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+    const c = parseFloat(cur);
+    let r;
+    if (curOp === '+') r = prev + c;
+    else if (curOp === '-') r = prev - c;
+    else if (curOp === '*') r = prev * c;
+    else r = c === 0 ? 'Error' : prev / c;
+    const e = chain ? '' : (String(prev) + ' ' + sym[curOp] + ' ' + cur + ' =');
+    cur = r === 'Error' ? 'Error' : String(parseFloat(r.toFixed(10)));
+    if (!chain) { curOp = null; prev = null; expr = e; }
+    fresh = true;
+    upd(cur, e || expr);
+  }
+
+  function clr()  { cur='0'; expr=''; curOp=null; prev=null; fresh=false; upd('0',''); }
+  function pct()  { cur = String(parseFloat(cur) / 100); upd(cur, expr); }
+  function neg()  { cur = String(-parseFloat(cur)); upd(cur, expr); }
+  function sqr()  {
+    const v = parseFloat(cur);
+    cur = v < 0 ? 'Error' : String(parseFloat(Math.sqrt(v).toFixed(10)));
+    upd(cur, '√');
+  }
+
+  function show(t) {
+    document.getElementById('mico').textContent   = t === 'a' ? '🌸' : '✦';
+    document.getElementById('mtitle').textContent = t === 'a' ? 'About the Developer' : 'About the Application';
+    document.getElementById('mbody').innerHTML    = t === 'a'
+      ? '<strong>Name:</strong> Your Name Here<br><br><strong>Email:</strong> you@email.com<br><br><strong>About:</strong> A passionate developer who loves crafting beautiful and functional web experiences with an eye for aesthetics.'
+      : '<strong>App:</strong> Aesthetic Calculator<br><br><strong>Version:</strong> 1.0.0<br><br><strong>Description:</strong> A mint green standard calculator with bold pink, lavender & coral buttons. Supports arithmetic, %, √, and sign toggle.';
+    document.getElementById('mbg').classList.add('open');
+  }
+
+  function closeM(e) {
+    if (!e || e.target.id === 'mbg' || e.target.classList.contains('mclose'))
+      document.getElementById('mbg').classList.remove('open');
+  }
+</script>
+</body>
+</html>
